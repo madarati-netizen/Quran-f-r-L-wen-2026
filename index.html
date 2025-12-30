@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Qur'an Lernplan</title>
+
+<!-- Google Fonts: Kalligrafie -->
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f6f4;
+    padding: 20px;
+    background-image: url('https://i.ibb.co/QH6HwXn/islamic-pattern.png'); /* islamisches Muster */
+    background-repeat: repeat;
+    background-size: 200px 200px;
+}
+
+h1 {
+    text-align: center;
+    color: #1b5e20;
+    font-family: 'Amiri', serif; /* Kalligrafie-artig */
+    font-size: 48px;
+    text-shadow: 1px 1px 2px #fff;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+    background: rgba(255,255,255,0.9); /* leicht transparent, damit Muster sichtbar bleibt */
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+label {
+    font-weight: bold;
+    margin-top: 10px;
+    display: block;
+}
+
+input, textarea, select, button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #1b5e20;
+    color: white;
+    border: none;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2e7d32;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background: #e8f5e9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📖 Qur'an Lernplan ☪️</h1>
+
+<label>Name</label>
+<input id="name" placeholder="Dein Name">
+
+<label>Monat</label>
+<select id="monat">
+  <option value="1">Januar</option>
+  <option value="2">Februar</option>
+  <option value="3">März</option>
+  <option value="4">April</option>
+  <option value="5">Mai</option>
+  <option value="6">Juni</option>
+  <option value="7">Juli</option>
+  <option value="8">August</option>
+  <option value="9">September</option>
+  <option value="10">Oktober</option>
+  <option value="11">November</option>
+  <option value="12">Dezember</option>
+</select>
+
+<label>Tag</label>
+<select id="tag"></select>
+
+<label>Hifz (Neues Auswendiglernen)</label>
+<textarea id="hifz" placeholder="z.B. 2 Seiten pro Woche"></textarea>
+
+<label>Murājaʿa (Wiederholung)</label>
+<textarea id="muraja" placeholder="z.B. Juz 30 wiederholen"></textarea>
+
+<button onclick="speichern()">Speichern</button>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Monat</th>
+<th>Tag</th>
+<th>Hifz</th>
+<th>Murājaʿa</th>
+</tr>
+</thead>
+<tbody id="tabelle"></tbody>
+</table>
+
+</div>
+
+<script>
+// Dynamische Tage
+const monatSelect = document.getElementById("monat");
+const tagSelect = document.getElementById("tag");
+
+function updateTage() {
+    const monat = parseInt(monatSelect.value);
+    let tage = 31;
+    if ([4,6,9,11].includes(monat)) tage = 30;
+    else if (monat === 2) tage = 28;
+    tagSelect.innerHTML = "";
+    for (let i = 1; i <= tage; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = i;
+        tagSelect.appendChild(option);
+    }
+}
+
+updateTage();
+monatSelect.addEventListener("change", updateTage);
+
+// Speichern & Tabelle
+function speichern() {
+    const name = document.getElementById("name").value.trim();
+    const monat = monatSelect.value;
+    const tag = tagSelect.value;
+    const hifz = document.getElementById("hifz").value.trim();
+    const muraja = document.getElementById("muraja").value.trim();
+
+    if (!name || !hifz || !muraja) {
+        alert("Bitte alle Felder ausfüllen");
+        return;
+    }
+
+    const daten = { name, monat, tag, hifz, muraja };
+    let liste = JSON.parse(localStorage.getItem("lernplan")) || [];
+    liste.push(daten);
+    localStorage.setItem("lernplan", JSON.stringify(liste));
+
+    anzeigen();
+
+    document.getElementById("name").value = "";
+    document.getElementById("hifz").value = "";
+    document.getElementById("muraja").value = "";
+}
+
+function anzeigen() {
+    const tbody = document.getElementById("tabelle");
+    tbody.innerHTML = "";
+    let liste = JSON.parse(localStorage.getItem("lernplan")) || [];
+    liste.forEach(e => {
+        const zeile = document.createElement("tr");
+        zeile.innerHTML = `
+            <td>${e.name}</td>
+            <td>${e.monat}</td>
+            <td>${e.tag}</td>
+            <td>${e.hifz}</td>
+            <td>${e.muraja}</td>
+        `;
+        tbody.appendChild(zeile);
+    });
+}
+
+anzeigen();
+</script>
+
+</body>
+</html>
